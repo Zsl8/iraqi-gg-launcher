@@ -55,6 +55,15 @@ public half is in `client/src-tauri/tauri.conf.json`.
 Put `Technor-Black.woff2`, `Technor-Bold.woff2` and `Supreme-Variable.woff2` in `client/public/fonts/` to use them;
 without them the launcher falls back to the system font.
 
+## Official releases
+
+1. GitHub builds the installers of all three brands: **Actions → Build launchers → Run workflow** (give the version),
+   or push a tag such as `v0.3.8`. With SignPath set up, the installers are code-signed in the same run
+   (see the [code signing policy](CODE_SIGNING_POLICY.md)).
+2. On the publisher's PC, `.\scripts\finish-release.ps1` downloads the signed installers and adds the update signature
+   with the private update key, which never goes to GitHub.
+3. The installer and its `.sig` are published on the store's dashboard.
+
 ## Tests
 
 ```powershell

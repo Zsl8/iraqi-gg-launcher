@@ -1,0 +1,87 @@
+# Builds the three launchers (iraqi.gg, AssemBoost, SWAT Store) from this repository.
+#
+# Run it from the Actions tab (Run workflow, give the version) or push a tag like v0.3.8.
+# Each brand's installer is uploaded as an artifact. When SignPath is set up (repository
+# variables SIGNPATH_ORGANIZATION_ID and SIGNPATH_PROJECT_SLUG, secret SIGNPATH_API_TOKEN),
+# the installer is also code-signed by SignPath and uploaded as "signed-<brand>".
+# The update signature (.sig) is added afterwards on the publisher's PC: scripts/finish-release.ps1.
+name: Build launchers
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version, e.g. 0.3.8'
+        required: true
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  build:
+    name: ${{ matrix.brand }}
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        brand: [iraqi, assem, swat]
+    env:
+      IRAQI_API: https://api.iraqi.gg
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: client/package-lock.json
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Version and brand
+        shell: pwsh
+        run: ./scripts/ci-prepare.ps1 -Version '${{ inputs.version || github.ref_name }}' -Brand '${{ matrix.brand }}'
+
+      - name: Test
+        run: cargo test --workspace
+
+      - name: Install packages
+        working-directory: client
+        run: npm ci
+
+      - name: Build
+        working-directory: client
+        run: npx tauri build --config src-tauri/tauri.build.json
+
+      - name: Upload installer
+        id: upload
+        uses: actions/upload-artifact@v4
+        with:
+          name: unsigned-${{ matrix.brand }}
+          path: target/release/bundle/nsis/${{ env.INSTALLER }}
+          if-no-files-found: error
+
+      - name: Code-sign with SignPath
+        if: ${{ vars.SIGNPATH_ORGANIZATION_ID != '' }}
+        uses: signpath/github-action-submit-signing-request@v1
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ vars.SIGNPATH_POLICY_SLUG || 'release-signing' }}
+          github-artifact-id: ${{ steps.upload.outputs.artifact-id }}
+          wait-for-completion: true
+          output-artifact-directory: signed
+
+      - name: Upload signed installer
+        if: ${{ vars.SIGNPATH_ORGANIZATION_ID != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: signed-${{ matrix.brand }}
+          path: signed/
+          if-no-files-found: error
