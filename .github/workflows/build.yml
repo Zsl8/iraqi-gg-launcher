@@ -4,6 +4,8 @@
 # Each brand's installer is uploaded as an artifact. When SignPath is set up (repository
 # variables SIGNPATH_ORGANIZATION_ID and SIGNPATH_PROJECT_SLUG, secret SIGNPATH_API_TOKEN),
 # the installer is also code-signed by SignPath and uploaded as "signed-<brand>".
+# When all three are built, a GitHub release "v<version>" is published with the installers
+# (the code-signed ones when SignPath is set up).
 # The update signature (.sig) is added afterwards on the publisher's PC: scripts/finish-release.ps1.
 name: Build launchers
 
@@ -13,6 +15,10 @@ on:
       version:
         description: 'Version, e.g. 0.3.8'
         required: true
+      release:
+        description: 'Publish a GitHub release with the installers'
+        type: boolean
+        default: true
   push:
     tags: ['v*']
 
@@ -85,3 +91,46 @@ jobs:
           name: signed-${{ matrix.brand }}
           path: signed/
           if-no-files-found: error
+
+  release:
+    needs: build
+    if: ${{ startsWith(github.ref, 'refs/tags/v') || inputs.release }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: out
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version || github.ref_name }}
+        run: |
+          v="v${VERSION#v}"
+          mapfile -t files < <(find out -path 'out/signed-*' -name '*-setup.exe' | sort)
+          if [ ${#files[@]} -gt 0 ]; then
+            signing="The installers are code-signed (free code signing provided by SignPath.io, certificate by SignPath Foundation)."
+          else
+            mapfile -t files < <(find out -path 'out/unsigned-*' -name '*-setup.exe' | sort)
+            signing="These installers are not code-signed yet, so Windows may show \"Windows protected your PC\" (More info, then Run anyway). Code signing is being set up."
+          fi
+          [ ${#files[@]} -eq 3 ] || { echo "expected 3 installers, found ${#files[@]}"; exit 1; }
+          notes="Launcher ${v#v} for iraqi.gg, AssemBoost and SWAT Store, built by GitHub Actions from this commit.
+
+          | Installer | For |
+          |---|---|
+          | iraqi.gg_${v#v}_x64-setup.exe | iraqi.gg players |
+          | AssemBoost_${v#v}_x64-setup.exe | AssemBoost players |
+          | SWAT.Store_${v#v}_x64-setup.exe | SWAT Store players |
+
+          ${signing}
+
+          Installed launchers update themselves; these are for new installs."
+          notes="$(printf '%s\n' "$notes" | sed 's/^          //')"
+          if gh release view "$v" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$v" "${files[@]}" -R "$GITHUB_REPOSITORY" --clobber
+          else
+            gh release create "$v" "${files[@]}" -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Launcher ${v#v}" --notes "$notes"
+          fi
