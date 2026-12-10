@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title></title>
+</head>
+<body>
+  <header class="tb" data-tauri-drag-region>
+    <div class="tb-brand" data-tauri-drag-region></div>
+    <nav class="tb-nav" id="nav" aria-label="Main"></nav>
+    <div class="tb-drag" data-tauri-drag-region></div>
+    <span class="pill" id="offline" hidden>Offline</span>
+    <button class="upd" id="upd" hidden></button>
+    <button class="tb-btn" id="w-set" aria-label="Settings"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg></button>
+    <button class="tb-btn" id="w-min" aria-label="Minimize"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+    <button class="tb-btn" id="w-max" aria-label="Maximize"><svg class="i" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="1"/></svg></button>
+    <button class="tb-btn close" id="w-close" aria-label="Close"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  </header>
+  <main id="view"></main>
+  <div id="dock"></div>
+  <div id="force" hidden></div>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

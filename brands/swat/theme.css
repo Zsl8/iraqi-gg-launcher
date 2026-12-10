@@ -1,0 +1,15 @@
+/* SWAT Store: navy + sky blue (swatiq.com --primary #51bdec) */
+:root {
+  --yellow: #51BDEC;            /* accent */
+  --black: #030512;             /* background */
+  --white: #EAF6FF;             /* text */
+  --steel: #8AA8BA;             /* secondary text */
+  --s1: #050A18; --s2: #0A1628; --line: #163952;
+  --r: 10px; --r2: 14px;
+  --fd: Bahnschrift, "Segoe UI", system-ui, sans-serif;
+  --fb: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+}
+.btn.go { box-shadow: 0 0 15px rgba(81, 189, 236, .25), 0 0 30px rgba(81, 189, 236, .08); }
+.hero .mark { opacity: .9; filter: drop-shadow(0 0 60px rgba(81, 189, 236, .25)); }
+.auth-art { background: radial-gradient(circle at 70% 40%, #0f2e47 0%, #030512 70%); color: var(--white); }
+.auth-mark { width: 78%; right: -8%; top: 4%; }

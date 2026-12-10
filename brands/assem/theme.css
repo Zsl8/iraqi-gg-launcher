@@ -1,0 +1,14 @@
+/* AssemBoost: deep purple + pink (assemboost.com --color-primary #fb90f6) */
+:root {
+  --yellow: #FB90F6;            /* accent */
+  --black: #0F0A18;             /* background */
+  --white: #F4F0FA;             /* text */
+  --steel: #A99BBF;             /* secondary text */
+  --s1: #181026; --s2: #221735; --line: #33244A;
+  --fd: "Segoe UI Black", "Segoe UI", system-ui, sans-serif;
+  --fb: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+}
+.btn.go, .tb-nav .count { color: #2A0D2B; }
+.hero .mark { opacity: .95; filter: drop-shadow(0 0 80px rgba(251, 144, 246, .35)); }
+.auth-art { background: radial-gradient(circle at 70% 40%, #3a1d55 0%, #0F0A18 70%); color: var(--white); }
+.auth-mark { width: 78%; right: -8%; top: 4%; }

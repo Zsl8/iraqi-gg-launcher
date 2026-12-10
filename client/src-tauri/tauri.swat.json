@@ -1,0 +1,13 @@
+{
+  "productName": "SWAT Store",
+  "identifier": "com.swatiq.launcher",
+  "mainBinaryName": "SWAT-Store",
+  "bundle": {
+    "icon": [
+      "icons/swat/32x32.png",
+      "icons/swat/128x128.png",
+      "icons/swat/128x128@2x.png",
+      "icons/swat/icon.ico"
+    ]
+  }
+}

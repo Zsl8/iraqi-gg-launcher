@@ -1,0 +1,11 @@
+node_modules/
+dist/
+target/
+client/src-tauri/gen/
+client/src-tauri/tauri.build.json
+# licensed fonts: not part of this repository (see README)
+client/public/fonts/
+*.key
+*.pfx
+*.pem
+.env

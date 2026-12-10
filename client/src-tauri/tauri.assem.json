@@ -1,0 +1,13 @@
+{
+  "productName": "AssemBoost",
+  "identifier": "com.assemboost.launcher",
+  "mainBinaryName": "AssemBoost",
+  "bundle": {
+    "icon": [
+      "icons/assem/32x32.png",
+      "icons/assem/128x128.png",
+      "icons/assem/128x128@2x.png",
+      "icons/assem/icon.ico"
+    ]
+  }
+}

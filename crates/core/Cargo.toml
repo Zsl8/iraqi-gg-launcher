@@ -1,0 +1,15 @@
+[package]
+name = "iraqi-core"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+blake3.workspace = true
+zstd.workspace = true
+hex.workspace = true
+anyhow.workspace = true
+fastcdc = "3"
+rayon = "1"
+walkdir = "2"
